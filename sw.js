@@ -1,14 +1,16 @@
 /* Offline support: every file the app needs is cached on the device.
    App files are fetched fresh when online (so updates arrive) and come from
    the cache when offline. Your financial data is NOT stored here — it lives in
-   the browser's local storage and is never touched by this file. */
-const CACHE = 'financetracker-v4';
+   the browser's local storage (and your Firebase database when signed in). */
+const CACHE = 'financetracker-v5';
 const FILES = [
     './',
     './index.html',
     './app.js',
     './style.css',
     './seed.js',
+    './cloud.js',
+    './firebase-config.js',
     './manifest.webmanifest',
     './icons/icon.svg',
     './icons/icon-192.png',
@@ -25,7 +27,10 @@ const FILES = [
     './vendor/fa/webfonts/fa-regular-400.woff2',
     './vendor/fa/webfonts/fa-brands-400.woff2',
     './vendor/fa/webfonts/fa-v4compatibility.woff2',
-    './vendor/exceljs.min.js'
+    './vendor/exceljs.min.js',
+    './vendor/firebase/firebase-app-compat.js',
+    './vendor/firebase/firebase-auth-compat.js',
+    './vendor/firebase/firebase-firestore-compat.js'
 ];
 
 self.addEventListener('install', event => {

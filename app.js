@@ -23,6 +23,12 @@ const KEYS = {
 
 const MAX_BACKUPS = 20;
 
+// Data keys for the account that is open. The CEO workspace (and the app with
+// no sign-in set up) uses the original keys, so all existing data stays theirs;
+// any other account gets its own separate keys on the device.
+let keySuffix = '';
+const dk = name => KEYS[name] + keySuffix;
+
 // Starter data (seed.js) is used only when nothing is saved yet
 const initialData = Array.isArray(window.FINANCE_SEED) ? window.FINANCE_SEED : [];
 
@@ -263,6 +269,50 @@ const I18N = {
         importInfo: "<b>Combine</b> adds everything from the file and keeps everything already here — for each record the newest version wins. <b>Replace</b> makes this device an exact copy of the file. Either way, a backup of the current data is taken first.",
         fileFrom: "File from {d}: {p} people, {t} transactions, {d2} debtors",
         mergeDone: "Combined: {p} people, {t} transactions, {d} debtors",
+        login: "Log in",
+        logout: "Log out",
+        signup: "Create account",
+        authEmail: "Gmail address",
+        authPassword: "Password",
+        forgotPassword: "Forgot password?",
+        continueGoogle: "Continue with Google",
+        orDivider: "or",
+        authTitle: "Welcome to FinanceTracker",
+        authSub: "Log in to see your data. It is private and synced between your computer and phone.",
+        signupTitle: "Create your account",
+        noAccount: "Don't have an account?",
+        haveAccount: "Already have an account?",
+        passwordHint: "At least 6 characters. Choose a new password for FinanceTracker (not your Gmail password).",
+        verifyTitle: "Confirm your email",
+        verifyText: "We sent a confirmation link to {email}. Open it (check Spam too), then tap the button below.",
+        verifyDone: "I've confirmed it",
+        verifyResend: "Send the link again",
+        verifySent: "Link sent. Check your inbox and Spam folder.",
+        verifyStill: "Not confirmed yet. Open the link in the email first.",
+        resetSent: "A password reset link was sent to {email}.",
+        enterEmailFirst: "Type your email address first.",
+        roleCeo: "CEO",
+        roleUser: "Personal account",
+        signedInAs: "Signed in as",
+        syncSynced: "All changes synced",
+        syncSyncing: "Syncing…",
+        syncOffline: "Offline. Changes will sync when you are back online.",
+        syncError: "Sync problem. Your data is still saved on this device.",
+        loadingAccount: "Opening your account…",
+        welcomeUser: "Welcome, {name}",
+        loggedOut: "You have been logged out.",
+        privateNote: "Only you can see your data.",
+        errLogin: "Wrong email or password.",
+        errEmailInUse: "This email already has an account. Log in instead.",
+        errWeakPassword: "The password must be at least 6 characters.",
+        errBadEmail: "Enter a valid email address.",
+        errNetwork: "No internet connection. Connect and try again.",
+        errTooMany: "Too many attempts. Wait a few minutes and try again.",
+        errDomain: "This website address is not allowed in Firebase yet (Authorized domains).",
+        errProvider: "This sign-in method is not turned on in Firebase yet.",
+        errPopup: "The Google window was blocked or closed. Try again.",
+        errPermission: "Access denied.",
+        errGeneric: "Something went wrong. Please try again.",
         downloadApp: "Download app",
         downloadAppShort: "App",
         installBannerTitle: "Get FinanceTracker as an app",
@@ -484,6 +534,50 @@ const I18N = {
         importInfo: "<b>Объединить</b> — добавляет всё из файла и сохраняет всё, что уже есть здесь; для каждой записи остаётся самая новая версия. <b>Заменить</b> — делает это устройство точной копией файла. В обоих случаях сначала создаётся резервная копия текущих данных.",
         fileFrom: "Файл от {d}: людей — {p}, операций — {t}, должников — {d2}",
         mergeDone: "Объединено: людей — {p}, операций — {t}, должников — {d}",
+        login: "Войти",
+        logout: "Выйти",
+        signup: "Создать аккаунт",
+        authEmail: "Адрес Gmail",
+        authPassword: "Пароль",
+        forgotPassword: "Забыли пароль?",
+        continueGoogle: "Войти через Google",
+        orDivider: "или",
+        authTitle: "Добро пожаловать в FinanceTracker",
+        authSub: "Войдите, чтобы увидеть свои данные. Они закрыты от других и синхронизируются между компьютером и телефоном.",
+        signupTitle: "Создайте аккаунт",
+        noAccount: "Нет аккаунта?",
+        haveAccount: "Уже есть аккаунт?",
+        passwordHint: "Минимум 6 символов. Придумайте новый пароль для FinanceTracker (не пароль от Gmail).",
+        verifyTitle: "Подтвердите email",
+        verifyText: "Мы отправили ссылку для подтверждения на {email}. Откройте её (проверьте и «Спам»), затем нажмите кнопку ниже.",
+        verifyDone: "Я подтвердил",
+        verifyResend: "Отправить ссылку ещё раз",
+        verifySent: "Ссылка отправлена. Проверьте входящие и «Спам».",
+        verifyStill: "Ещё не подтверждено. Сначала откройте ссылку в письме.",
+        resetSent: "Ссылка для сброса пароля отправлена на {email}.",
+        enterEmailFirst: "Сначала введите адрес почты.",
+        roleCeo: "CEO",
+        roleUser: "Личный аккаунт",
+        signedInAs: "Вы вошли как",
+        syncSynced: "Все изменения синхронизированы",
+        syncSyncing: "Синхронизация…",
+        syncOffline: "Нет интернета. Изменения синхронизируются, когда он появится.",
+        syncError: "Ошибка синхронизации. Данные сохранены на этом устройстве.",
+        loadingAccount: "Открываем ваш аккаунт…",
+        welcomeUser: "Добро пожаловать, {name}",
+        loggedOut: "Вы вышли из аккаунта.",
+        privateNote: "Ваши данные видите только вы.",
+        errLogin: "Неверный email или пароль.",
+        errEmailInUse: "Аккаунт с этим email уже есть. Войдите.",
+        errWeakPassword: "Пароль должен быть не короче 6 символов.",
+        errBadEmail: "Введите правильный адрес почты.",
+        errNetwork: "Нет интернета. Подключитесь и попробуйте снова.",
+        errTooMany: "Слишком много попыток. Подождите несколько минут.",
+        errDomain: "Этот адрес сайта ещё не разрешён в Firebase (Authorized domains).",
+        errProvider: "Этот способ входа ещё не включён в Firebase.",
+        errPopup: "Окно Google было заблокировано или закрыто. Попробуйте ещё раз.",
+        errPermission: "Доступ запрещён.",
+        errGeneric: "Что-то пошло не так. Попробуйте ещё раз.",
         downloadApp: "Скачать приложение",
         downloadAppShort: "Приложение",
         installBannerTitle: "Установите FinanceTracker как приложение",
@@ -705,6 +799,50 @@ const I18N = {
         importInfo: "<b>Якҷоя кардан</b> — ҳама чизро аз файл илова мекунад ва ҳар чизе, ки дар ин ҷо ҳаст, нигоҳ медорад; аз ҳар сабт версияи навтарин мемонад. <b>Иваз кардан</b> — ин дастгоҳро нусхаи айнии файл мегардонад. Дар ҳар ду ҳолат аввал аз маълумоти ҷорӣ нусхаи захиравӣ гирифта мешавад.",
         fileFrom: "Файл аз {d}: шахсон — {p}, амалиётҳо — {t}, қарздорон — {d2}",
         mergeDone: "Якҷоя шуд: шахсон — {p}, амалиётҳо — {t}, қарздорон — {d}",
+        login: "Ворид шудан",
+        logout: "Баромадан",
+        signup: "Сохтани аккаунт",
+        authEmail: "Суроғаи Gmail",
+        authPassword: "Парол",
+        forgotPassword: "Паролро фаромӯш кардед?",
+        continueGoogle: "Ворид шудан бо Google",
+        orDivider: "ё",
+        authTitle: "Хуш омадед ба FinanceTracker",
+        authSub: "Барои дидани маълумоти худ ворид шавед. Он махфӣ аст ва байни компютер ва телефон ҳамоҳанг мешавад.",
+        signupTitle: "Аккаунт созед",
+        noAccount: "Аккаунт надоред?",
+        haveAccount: "Аллакай аккаунт доред?",
+        passwordHint: "Ҳадди ақал 6 аломат. Барои FinanceTracker пароли нав интихоб кунед (на пароли Gmail).",
+        verifyTitle: "Почтаро тасдиқ кунед",
+        verifyText: "Мо ба {email} пайванди тасдиқ фиристодем. Онро кушоед («Спам»-ро ҳам санҷед), баъд тугмаи зерро пахш кунед.",
+        verifyDone: "Ман тасдиқ кардам",
+        verifyResend: "Пайвандро боз фиристодан",
+        verifySent: "Пайванд фиристода шуд. Қуттии почта ва «Спам»-ро санҷед.",
+        verifyStill: "Ҳанӯз тасдиқ нашудааст. Аввал пайвандро дар мактуб кушоед.",
+        resetSent: "Пайванди барқарор кардани парол ба {email} фиристода шуд.",
+        enterEmailFirst: "Аввал суроғаи почтаро нависед.",
+        roleCeo: "CEO",
+        roleUser: "Аккаунти шахсӣ",
+        signedInAs: "Шумо ворид шудед ҳамчун",
+        syncSynced: "Ҳамаи тағйирот ҳамоҳанг шуд",
+        syncSyncing: "Ҳамоҳангсозӣ…",
+        syncOffline: "Интернет нест. Тағйирот баъд аз пайдо шудани интернет ҳамоҳанг мешавад.",
+        syncError: "Хатои ҳамоҳангсозӣ. Маълумот дар ин дастгоҳ нигоҳ дошта шудааст.",
+        loadingAccount: "Аккаунти шумо кушода мешавад…",
+        welcomeUser: "Хуш омадед, {name}",
+        loggedOut: "Шумо аз аккаунт баромадед.",
+        privateNote: "Маълумоти шуморо танҳо шумо мебинед.",
+        errLogin: "Email ё парол нодуруст аст.",
+        errEmailInUse: "Бо ин email аллакай аккаунт ҳаст. Ворид шавед.",
+        errWeakPassword: "Парол бояд ҳадди ақал 6 аломат бошад.",
+        errBadEmail: "Суроғаи почтаи дурустро нависед.",
+        errNetwork: "Интернет нест. Пайваст шуда, боз кӯшиш кунед.",
+        errTooMany: "Кӯшишҳо зиёд шуданд. Якчанд дақиқа интизор шавед.",
+        errDomain: "Ин суроғаи сайт ҳанӯз дар Firebase иҷозат дода нашудааст (Authorized domains).",
+        errProvider: "Ин усули воридшавӣ дар Firebase ҳанӯз фаъол нест.",
+        errPopup: "Равзанаи Google баста ё манъ шуд. Боз кӯшиш кунед.",
+        errPermission: "Дастрасӣ манъ аст.",
+        errGeneric: "Хатое рух дод. Боз кӯшиш кунед.",
         downloadApp: "Боргирии барнома",
         downloadAppShort: "Барнома",
         installBannerTitle: "FinanceTracker-ро ҳамчун барнома насб кунед",
@@ -926,6 +1064,50 @@ const I18N = {
         importInfo: "<b>Birleştir</b> dosyadaki her şeyi ekler ve burada zaten olan her şeyi korur; her kaydın en yeni sürümü kalır. <b>Değiştir</b> bu cihazı dosyanın birebir kopyası yapar. Her iki durumda da önce mevcut verilerin yedeği alınır.",
         fileFrom: "{d} tarihli dosya: {p} kişi, {t} işlem, {d2} borçlu",
         mergeDone: "Birleştirildi: {p} kişi, {t} işlem, {d} borçlu",
+        login: "Giriş yap",
+        logout: "Çıkış yap",
+        signup: "Hesap oluştur",
+        authEmail: "Gmail adresi",
+        authPassword: "Şifre",
+        forgotPassword: "Şifremi unuttum",
+        continueGoogle: "Google ile devam et",
+        orDivider: "veya",
+        authTitle: "FinanceTracker'a hoş geldiniz",
+        authSub: "Verilerinizi görmek için giriş yapın. Verileriniz gizlidir ve bilgisayarınızla telefonunuz arasında eşitlenir.",
+        signupTitle: "Hesabınızı oluşturun",
+        noAccount: "Hesabınız yok mu?",
+        haveAccount: "Zaten hesabınız var mı?",
+        passwordHint: "En az 6 karakter. FinanceTracker için yeni bir şifre seçin (Gmail şifreniz değil).",
+        verifyTitle: "E-postanızı onaylayın",
+        verifyText: "{email} adresine bir onay bağlantısı gönderdik. Bağlantıyı açın (Spam klasörüne de bakın), sonra aşağıdaki düğmeye dokunun.",
+        verifyDone: "Onayladım",
+        verifyResend: "Bağlantıyı tekrar gönder",
+        verifySent: "Bağlantı gönderildi. Gelen kutunuzu ve Spam klasörünü kontrol edin.",
+        verifyStill: "Henüz onaylanmadı. Önce e-postadaki bağlantıyı açın.",
+        resetSent: "Şifre sıfırlama bağlantısı {email} adresine gönderildi.",
+        enterEmailFirst: "Önce e-posta adresinizi yazın.",
+        roleCeo: "CEO",
+        roleUser: "Kişisel hesap",
+        signedInAs: "Giriş yapan",
+        syncSynced: "Tüm değişiklikler eşitlendi",
+        syncSyncing: "Eşitleniyor…",
+        syncOffline: "Çevrimdışı. Değişiklikler internet gelince eşitlenecek.",
+        syncError: "Eşitleme sorunu. Verileriniz bu cihazda kayıtlı.",
+        loadingAccount: "Hesabınız açılıyor…",
+        welcomeUser: "Hoş geldiniz, {name}",
+        loggedOut: "Çıkış yaptınız.",
+        privateNote: "Verilerinizi yalnızca siz görebilirsiniz.",
+        errLogin: "E-posta veya şifre yanlış.",
+        errEmailInUse: "Bu e-postayla zaten bir hesap var. Giriş yapın.",
+        errWeakPassword: "Şifre en az 6 karakter olmalı.",
+        errBadEmail: "Geçerli bir e-posta adresi girin.",
+        errNetwork: "İnternet bağlantısı yok. Bağlanıp tekrar deneyin.",
+        errTooMany: "Çok fazla deneme. Birkaç dakika bekleyin.",
+        errDomain: "Bu site adresine Firebase'de henüz izin verilmedi (Authorized domains).",
+        errProvider: "Bu giriş yöntemi Firebase'de henüz açık değil.",
+        errPopup: "Google penceresi engellendi veya kapatıldı. Tekrar deneyin.",
+        errPermission: "Erişim reddedildi.",
+        errGeneric: "Bir şeyler ters gitti. Tekrar deneyin.",
         downloadApp: "Uygulamayı indir",
         downloadAppShort: "Uygulama",
         installBannerTitle: "FinanceTracker'ı uygulama olarak edinin",
@@ -1158,12 +1340,25 @@ function readJSON(key) {
     }
 }
 
+function loadPrefs() {
+    const lang = store.get(KEYS.lang);
+    if (lang && I18N[lang]) state.lang = lang;
+    const theme = store.get(KEYS.theme);
+    if (theme === 'light' || theme === 'dark') state.theme = theme;
+}
+
+function clearData() {
+    state.people = [];
+    state.debtors = [];
+    state.deleted = {};
+}
+
 function loadData() {
     // People: the previous version's key
-    const people = readJSON(KEYS.people);
-    if (people.raw !== null && !store.get(KEYS.original)) {
+    const people = readJSON(dk('people'));
+    if (people.raw !== null && !store.get(dk('original'))) {
         // One-time untouched copy of the data exactly as the old version left it
-        store.set(KEYS.original, people.raw);
+        store.set(dk('original'), people.raw);
     }
     if (Array.isArray(people.value)) {
         state.people = people.value.filter(p => p && typeof p === 'object').map(normalizePerson);
@@ -1172,10 +1367,10 @@ function loadData() {
             // Unreadable data is set aside instead of being thrown away
             store.set('finance_app_data_unreadable_' + Date.now(), people.raw);
         }
-        state.people = JSON.parse(JSON.stringify(initialData)).map(normalizePerson);
+        state.people = keySuffix ? [] : JSON.parse(JSON.stringify(initialData)).map(normalizePerson);
     }
 
-    const debtors = readJSON(KEYS.debtors);
+    const debtors = readJSON(dk('debtors'));
     if (Array.isArray(debtors.value)) {
         state.debtors = debtors.value.filter(d => d && typeof d === 'object').map(normalizeDebtor);
     } else {
@@ -1183,15 +1378,10 @@ function loadData() {
         state.debtors = [];
     }
 
-    const deleted = readJSON(KEYS.deleted).value;
+    const deleted = readJSON(dk('deleted')).value;
     state.deleted = deleted && typeof deleted === 'object' && !Array.isArray(deleted) ? deleted : {};
 
     migrateLegacyDebts();
-
-    const lang = store.get(KEYS.lang);
-    if (lang && I18N[lang]) state.lang = lang;
-    const theme = store.get(KEYS.theme);
-    if (theme === 'light' || theme === 'dark') state.theme = theme;
 
     persist(true);
     snapshot('daily');
@@ -1200,7 +1390,7 @@ function loadData() {
 // The previous version kept debts inside each person. They are copied into the
 // separate Debts section once; the originals remain in the person's saved data.
 function migrateLegacyDebts() {
-    if (store.get(KEYS.migrated)) return;
+    if (store.get(dk('migrated'))) return;
     state.people.forEach(p => {
         p.debts.forEach(d => {
             if (!d || state.debtors.some(x => x.legacyDebtId === d.id)) return;
@@ -1216,20 +1406,21 @@ function migrateLegacyDebts() {
             }));
         });
     });
-    if (store.set(KEYS.debtors, JSON.stringify(state.debtors))) store.set(KEYS.migrated, '1');
+    if (store.set(dk('debtors'), JSON.stringify(state.debtors))) store.set(dk('migrated'), '1');
 }
 
 function persist(silent) {
-    const ok = store.set(KEYS.people, JSON.stringify(state.people)) &&
-        store.set(KEYS.debtors, JSON.stringify(state.debtors)) &&
-        store.set(KEYS.deleted, JSON.stringify(state.deleted));
+    const ok = store.set(dk('people'), JSON.stringify(state.people)) &&
+        store.set(dk('debtors'), JSON.stringify(state.debtors)) &&
+        store.set(dk('deleted'), JSON.stringify(state.deleted));
     if (!ok) toast(t('storageError'), 'error');
     else if (!silent) flashSaved();
+    if (typeof Cloud !== 'undefined' && Cloud.enabled) schedulePush();
     return ok;
 }
 
 function loadBackups() {
-    const { value } = readJSON(KEYS.backups);
+    const { value } = readJSON(dk('backups'));
     return Array.isArray(value) ? value : [];
 }
 
@@ -1246,7 +1437,7 @@ function snapshot(reason) {
     });
     list = list.slice(0, MAX_BACKUPS);
     // If storage is tight, drop the oldest snapshots rather than fail
-    while (list.length && !store.set(KEYS.backups, JSON.stringify(list))) {
+    while (list.length && !store.set(dk('backups'), JSON.stringify(list))) {
         if (list.length === 1) break;
         list.pop();
     }
@@ -1257,7 +1448,10 @@ function applyData(people, debtors, deleted) {
     state.debtors = debtors.filter(d => d && typeof d === 'object').map(normalizeDebtor);
     state.deleted = deleted && typeof deleted === 'object' ? { ...deleted } : {};
     // Anything present in the restored data must not stay marked as deleted
-    allIds().forEach(id => { delete state.deleted[id]; });
+    const at = now();
+    const revive = x => { if (state.deleted[x.id]) { delete state.deleted[x.id]; x.updatedAt = at; } };
+    state.people.forEach(p => { revive(p); p.incomes.forEach(revive); p.expenses.forEach(revive); });
+    state.debtors.forEach(d => { revive(d); d.loans.forEach(revive); d.payments.forEach(revive); });
     persist();
 }
 
@@ -1322,11 +1516,11 @@ function mergeDebtor(a, b) {
 }
 
 // Combine a backup into the data on this device without losing anything on either side
-function mergeData(people, debtors, deleted) {
+function mergeData(people, debtors, deleted, silent) {
     const incomingPeople = people.filter(p => p && typeof p === 'object').map(normalizePerson);
     const incomingDebtors = debtors.filter(d => d && typeof d === 'object').map(normalizeDebtor);
     const gone = { ...(deleted && typeof deleted === 'object' ? deleted : {}), ...state.deleted };
-    const alive = x => !gone[x.id];
+    const alive = x => !gone[x.id] || (x.updatedAt || '') > gone[x.id];
 
     state.people = mergeById(state.people, incomingPeople, mergePerson).filter(alive).map(p => {
         p.incomes = p.incomes.filter(alive);
@@ -1339,7 +1533,7 @@ function mergeData(people, debtors, deleted) {
         return d;
     });
     state.deleted = gone;
-    persist();
+    persist(silent);
 }
 
 /* =========================================================================
@@ -1616,6 +1810,7 @@ function topbarHTML() {
         <div class="topbar-right">
             ${isInstalled() ? '' : `<button class="btn btn-primary btn-sm install-btn" data-action="openInstall">${icon('fa-download')}<span class="long">${t('downloadApp')}</span><span class="short">${t('downloadAppShort')}</span></button>`}
             <span class="save-chip" id="saveChip" title="${esc(t('autoSaved'))}"><span class="dot"></span><span class="label">${t('savedNow')}</span></span>
+            ${accountHTML()}
             <div class="lang-wrap">
                 <button class="lang-btn" data-action="toggleLangMenu" aria-haspopup="true">
                     ${icon('fa-globe')}<span class="lang-name">${lang.name}</span><span class="lang-code">${lang.short}</span>${icon('fa-chevron-down')}
@@ -2361,9 +2556,16 @@ function render() {
     root.lang = state.lang;
     root.dataset.theme = state.theme;
 
+    const locked = session.status !== 'local' && session.status !== 'in';
+    document.body.classList.toggle('locked', locked);
     $('#sidebar').innerHTML = sidebarHTML();
     $('#topbar').innerHTML = topbarHTML();
-    $('#bottomNav').innerHTML = bottomNavHTML();
+    $('#bottomNav').innerHTML = locked ? '' : bottomNavHTML();
+    if (locked) {
+        $('#view').innerHTML = authViewHTML();
+        document.title = `${t(session.status === 'verify' ? 'verifyTitle' : 'login')} · ${t('appName')}`;
+        return;
+    }
 
     const { view, id } = state.route;
     let html, title;
@@ -2395,6 +2597,167 @@ function renderPartial(key) {
 /* =========================================================================
    Modal forms, confirm dialogs, toasts
    ========================================================================= */
+/* =========================================================================
+   Account: log in / log out, CEO workspace, sync status
+   ========================================================================= */
+// local: no sign-in set up (works as before) · loading · out · verify · in
+const session = { status: 'local', user: null, ws: null, mode: 'login', busy: false, error: '', notice: '' };
+
+function isCeo() {
+    return session.status === 'in' && session.ws === 'ceo';
+}
+
+function syncInfo() {
+    const map = {
+        synced: ['ok', 'fa-cloud', 'syncSynced'],
+        syncing: ['busy', 'fa-arrows-rotate', 'syncSyncing'],
+        offline: ['off', 'fa-cloud-arrow-up', 'syncOffline'],
+        error: ['err', 'fa-triangle-exclamation', 'syncError'],
+        idle: ['busy', 'fa-arrows-rotate', 'syncSyncing']
+    };
+    const [tone, ic, label] = map[Cloud.status] || map.idle;
+    return { tone, ic, label: t(label) };
+}
+
+function accountHTML() {
+    if (session.status === 'local') return '';
+    if (session.status !== 'in') {
+        if (session.status === 'loading') return '';
+        return `<button class="btn btn-ghost btn-sm account-login" data-action="focusLogin">${icon('fa-right-to-bracket')}<span>${t('login')}</span></button>`;
+    }
+    const u = session.user;
+    const name = u.displayName || u.email;
+    const sync = syncInfo();
+    return `<div class="account-wrap">
+        <button class="account-btn" data-action="toggleAccountMenu" aria-haspopup="true" title="${esc(u.email)}">
+            <span class="account-avatar" style="--h:${hue(u.email)}">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(initials(name))}</span>
+            <span class="sync-dot ${sync.tone}" id="syncDot"></span>
+            ${isCeo() ? `<span class="role-badge">${t('roleCeo')}</span>` : ''}
+        </button>
+        <div class="menu account-menu" id="accountMenu" hidden>
+            <div class="account-head">
+                <span class="muted">${t('signedInAs')}</span>
+                <strong>${esc(u.email)}</strong>
+                <span class="role-line">${icon(isCeo() ? 'fa-crown' : 'fa-user')} ${t(isCeo() ? 'roleCeo' : 'roleUser')}</span>
+            </div>
+            <div class="account-sync ${sync.tone}" id="syncLine">${icon(sync.ic)}<span>${sync.label}</span></div>
+            <button class="menu-item danger" data-action="logout">${icon('fa-right-from-bracket')}<span>${t('logout')}</span></button>
+        </div>
+    </div>`;
+}
+
+// Called by cloud.js whenever the sync state changes
+function updateSyncChip() {
+    const dot = $('#syncDot');
+    const line = $('#syncLine');
+    if (!dot && !line) return;
+    const sync = syncInfo();
+    if (dot) dot.className = `sync-dot ${sync.tone}`;
+    if (line) {
+        line.className = `account-sync ${sync.tone}`;
+        line.innerHTML = `${icon(sync.ic)}<span>${sync.label}</span>`;
+    }
+}
+
+function authViewHTML() {
+    if (session.status === 'loading') {
+        return `<div class="auth-wrap"><div class="auth-card center">
+            <div class="auth-logo">${icon('fa-wallet')}</div>
+            <div class="spinner"></div><p class="muted">${t('loadingAccount')}</p>
+        </div></div>`;
+    }
+    const msg = `${session.error ? `<div class="form-error">${esc(session.error)}</div>` : ''}${session.notice ? `<div class="auth-notice">${icon('fa-circle-check')}<span>${esc(session.notice)}</span></div>` : ''}`;
+    if (session.status === 'verify') {
+        return `<div class="auth-wrap"><div class="auth-card">
+            <div class="auth-logo">${icon('fa-envelope-circle-check')}</div>
+            <h1>${t('verifyTitle')}</h1>
+            <p class="auth-sub">${t('verifyText', { email: `<strong>${esc(session.user.email)}</strong>` })}</p>
+            ${msg}
+            <button class="btn btn-primary btn-block" data-action="verifyCheck" ${session.busy ? 'disabled' : ''}>${icon('fa-circle-check')}${t('verifyDone')}</button>
+            <button class="btn btn-ghost btn-block" data-action="verifyResend" ${session.busy ? 'disabled' : ''}>${icon('fa-paper-plane')}${t('verifyResend')}</button>
+            <button class="link-btn" data-action="logout">${t('logout')}</button>
+        </div></div>`;
+    }
+    const signup = session.mode === 'signup';
+    return `<div class="auth-wrap"><div class="auth-card">
+        <div class="auth-logo">${icon('fa-wallet')}</div>
+        <h1>${t(signup ? 'signupTitle' : 'authTitle')}</h1>
+        <p class="auth-sub">${t('authSub')}</p>
+        <button class="btn btn-ghost btn-block google-btn" data-action="loginGoogle" ${session.busy ? 'disabled' : ''}>${icon('fa-brands fa-google')}${t('continueGoogle')}</button>
+        <div class="auth-or"><span>${t('orDivider')}</span></div>
+        <form id="authForm" novalidate>
+            <label class="field"><span class="field-label">${t('authEmail')}</span>
+                <input class="input" type="email" name="email" id="authEmail" autocomplete="email" inputmode="email" placeholder="name@gmail.com" value="${esc(session.email || '')}" required></label>
+            <label class="field"><span class="field-label">${t('authPassword')}</span>
+                <input class="input" type="password" name="password" autocomplete="${signup ? 'new-password' : 'current-password'}" minlength="6" required>
+                ${signup ? `<span class="field-hint">${t('passwordHint')}</span>` : ''}</label>
+            ${msg}
+            <button type="submit" class="btn btn-primary btn-block" ${session.busy ? 'disabled' : ''}>${icon(signup ? 'fa-user-plus' : 'fa-right-to-bracket')}${t(signup ? 'signup' : 'login')}</button>
+        </form>
+        ${signup ? '' : `<button class="link-btn" data-action="resetPassword">${t('forgotPassword')}</button>`}
+        <div class="auth-switch">${t(signup ? 'haveAccount' : 'noAccount')} <button class="link-btn" data-action="authMode" data-mode="${signup ? 'login' : 'signup'}">${t(signup ? 'login' : 'signup')}</button></div>
+        <div class="auth-private">${icon('fa-lock')}${t('privateNote')}</div>
+    </div></div>`;
+}
+
+function setSession(patch) {
+    Object.assign(session, patch);
+    if (!modalState) render();
+}
+
+function authError(e) {
+    console.error(e);
+    const key = cloudErrorKey(e);
+    if (key === null) return setSession({ busy: false });
+    setSession({ busy: false, error: t(key), notice: '' });
+}
+
+async function runAuth(task) {
+    if (session.busy) return;
+    setSession({ busy: true, error: '', notice: '' });
+    try {
+        await task();
+        if (session.busy) setSession({ busy: false });
+    } catch (e) {
+        authError(e);
+    }
+}
+
+let authRun = 0;
+
+async function onAuthChange(user) {
+    const run = ++authRun;
+    stopSync();
+    if (!user) {
+        keySuffix = '';
+        clearData();
+        setSession({ status: 'out', user: null, ws: null, busy: false });
+        return;
+    }
+    session.email = user.email || '';
+    if (!user.emailVerified) {
+        clearData();
+        setSession({ status: 'verify', user, ws: null });
+        return;
+    }
+    setSession({ status: 'loading', user, error: '', notice: '' });
+    let ws;
+    try {
+        ws = await cloudWorkspaceFor(user);
+    } catch (e) {
+        if (run !== authRun) return;
+        authError(e);
+        setSession({ status: 'out', user: null });
+        return;
+    }
+    if (run !== authRun) return;
+    keySuffix = ws === 'ceo' ? '' : '@' + user.uid;
+    loadData();
+    setSession({ status: 'in', ws, busy: false, error: '', notice: '' });
+    startSync(ws);
+    toast(t('welcomeUser', { name: user.displayName || user.email }));
+}
+
 let modalState = null;
 
 function fieldHTML(f) {
@@ -3030,6 +3393,46 @@ async function exportExcel() {
 const actions = {
     nav: ({ to }) => go(to),
 
+    focusLogin: () => {
+        session.mode = 'login';
+        render();
+        const input = $('#authEmail');
+        if (input) input.focus();
+    },
+    authMode: ({ mode }) => setSession({ mode, error: '', notice: '' }),
+    loginGoogle: () => runAuth(() => cloudSignInGoogle()),
+    resetPassword: () => {
+        const email = ($('#authEmail') && $('#authEmail').value.trim()) || '';
+        if (!email) return setSession({ error: t('enterEmailFirst'), notice: '' });
+        session.email = email;
+        runAuth(async () => {
+            await cloudResetPassword(email);
+            setSession({ busy: false, notice: t('resetSent', { email }) });
+        });
+    },
+    verifyResend: () => runAuth(async () => {
+        await cloudResendVerification();
+        setSession({ busy: false, notice: t('verifySent') });
+    }),
+    verifyCheck: () => runAuth(async () => {
+        const user = await cloudReloadUser();
+        if (user && user.emailVerified) {
+            session.busy = false;
+            await onAuthChange(user);
+        } else {
+            setSession({ busy: false, error: t('verifyStill') });
+        }
+    }),
+    toggleAccountMenu: () => {
+        const menu = $('#accountMenu');
+        if (menu) menu.hidden = !menu.hidden;
+    },
+    logout: async () => {
+        await cloudSignOut().catch(e => console.error(e));
+        setSession({ mode: 'login', error: '', notice: '', busy: false });
+        toast(t('loggedOut'));
+    },
+
     seg: ({ name, value }) => {
         state.ui[name] = value;
         if (name === 'reportsScope') state.ui.reportsTarget = 'all';
@@ -3224,6 +3627,10 @@ document.addEventListener('click', e => {
         const menu = $('#langMenu');
         if (menu) menu.hidden = true;
     }
+    if (!e.target.closest('.account-wrap')) {
+        const menu = $('#accountMenu');
+        if (menu) menu.hidden = true;
+    }
     if (e.target.closest('#modalRoot')) return;
     const el = e.target.closest('[data-action]');
     if (!el || el.disabled) return;
@@ -3232,6 +3639,17 @@ document.addEventListener('click', e => {
         e.preventDefault();
         fn(el.dataset, el);
     }
+});
+
+document.addEventListener('submit', e => {
+    if (e.target.id !== 'authForm') return;
+    e.preventDefault();
+    const email = e.target.email.value.trim();
+    const password = e.target.password.value;
+    session.email = email;
+    if (!email) return setSession({ error: t('errBadEmail'), notice: '' });
+    if (password.length < 6) return setSession({ error: t('errWeakPassword'), notice: '' });
+    runAuth(() => (session.mode === 'signup' ? cloudSignUp(email, password) : cloudSignIn(email, password)));
 });
 
 document.addEventListener('keydown', e => {
@@ -3281,16 +3699,20 @@ window.addEventListener('hashchange', () => {
 
 // Keep several open tabs in sync so one tab never overwrites another's changes
 window.addEventListener('storage', e => {
-    if (e.key !== KEYS.people && e.key !== KEYS.debtors) return;
-    const people = readJSON(KEYS.people).value;
-    const debtors = readJSON(KEYS.debtors).value;
+    if (session.status !== 'local' && session.status !== 'in') return;
+    if (e.key !== dk('people') && e.key !== dk('debtors')) return;
+    const people = readJSON(dk('people')).value;
+    const debtors = readJSON(dk('debtors')).value;
     if (Array.isArray(people)) state.people = people.map(normalizePerson);
     if (Array.isArray(debtors)) state.debtors = debtors.map(normalizeDebtor);
     if (!modalState) render();
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    loadData();
+    loadPrefs();
+    // With sign-in set up, nothing is shown until an account is open
+    if (typeof cloudInit === 'function' && cloudInit(onAuthChange)) session.status = 'loading';
+    else loadData();
     // Ask the browser not to evict this site's storage
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
