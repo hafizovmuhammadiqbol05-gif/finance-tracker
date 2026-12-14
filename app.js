@@ -303,6 +303,7 @@ const I18N = {
         loggedOut: "You have been logged out.",
         privateNote: "Only you can see your data.",
         loginName: "Email or username",
+        bundleLoaded: "Your data is loaded: {p} people, {d} debtors.",
         authSubLocal: "Log in to see your data.",
         errLocked: "Too many wrong passwords. Logging in is blocked on this device until {time} (about {n} min).",
         attemptsLeft: "Attempts left: {n}.",
@@ -572,6 +573,7 @@ const I18N = {
         loggedOut: "Вы вышли из аккаунта.",
         privateNote: "Ваши данные видите только вы.",
         loginName: "Email или имя пользователя",
+        bundleLoaded: "Ваши данные загружены: людей — {p}, должников — {d}.",
         authSubLocal: "Войдите, чтобы увидеть свои данные.",
         errLocked: "Слишком много неверных паролей. Вход на этом устройстве заблокирован до {time} (примерно {n} мин).",
         attemptsLeft: "Осталось попыток: {n}.",
@@ -841,6 +843,7 @@ const I18N = {
         loggedOut: "Шумо аз аккаунт баромадед.",
         privateNote: "Маълумоти шуморо танҳо шумо мебинед.",
         loginName: "Email ё номи корбар",
+        bundleLoaded: "Маълумоти шумо бор шуд: одамон — {p}, қарздорон — {d}.",
         authSubLocal: "Барои дидани маълумоти худ ворид шавед.",
         errLocked: "Пароли нодуруст аз ҳад зиёд ворид шуд. Воридшавӣ дар ин дастгоҳ то соати {time} (тақрибан {n} дақ.) баста шуд.",
         attemptsLeft: "Кӯшишҳои боқимонда: {n}.",
@@ -1110,6 +1113,7 @@ const I18N = {
         loggedOut: "Çıkış yaptınız.",
         privateNote: "Verilerinizi yalnızca siz görebilirsiniz.",
         loginName: "E-posta veya kullanıcı adı",
+        bundleLoaded: "Verileriniz yüklendi: {p} kişi, {d} borçlu.",
         authSubLocal: "Verilerinizi görmek için giriş yapın.",
         errLocked: "Çok fazla yanlış şifre. Bu cihazda giriş {time} saatine kadar (yaklaşık {n} dk) engellendi.",
         attemptsLeft: "Kalan deneme: {n}.",
@@ -2815,6 +2819,53 @@ function hasValidLogin() {
     return !!saved && window.APP_AUTH.accounts.some(a => a.hash === saved);
 }
 
+/* ---------- Your data, delivered with the website ----------
+   data-bundle.js holds your data encrypted (AES-256-GCM). It is unlocked with
+   the login name + password and combined into this device's data once per
+   version, so nothing already on the device is lost or duplicated. */
+const BUNDLE_KEY = 'finance_app_bundle_imported';
+
+function bundlePending() {
+    const b = window.APP_DATA_BUNDLE;
+    return !!(b && b.id && store.get(BUNDLE_KEY) !== b.id);
+}
+
+async function openBundle(name, password) {
+    const b = window.APP_DATA_BUNDLE;
+    const hex = h => Uint8Array.from(h.match(/../g).map(x => parseInt(x, 16)));
+    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(name.trim().toLowerCase() + '\n' + password), 'PBKDF2', false, ['deriveKey']);
+    for (const a of b.accounts) {
+        const wrapKey = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: hex(a.salt), iterations: b.iterations },
+            base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        let raw;
+        try {
+            raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: hex(a.iv) }, wrapKey, b64(a.data));
+        } catch (e) {
+            continue; // locked for the other login
+        }
+        const dataKey = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: hex(b.iv) }, dataKey, b64(b.data));
+        return JSON.parse(new TextDecoder().decode(plain));
+    }
+    return null;
+}
+
+async function importBundle(name, password) {
+    if (!bundlePending()) return;
+    try {
+        const data = await openBundle(name, password);
+        if (!data) return;
+        snapshot('import');
+        mergeData(data.people, data.debtors, data.deleted, true);
+        store.set(BUNDLE_KEY, window.APP_DATA_BUNDLE.id);
+        toast(t('bundleLoaded', { p: data.people.length, d: data.debtors.length }));
+    } catch (e) {
+        console.error('Could not load the data bundle', e);
+        toast(t('errGeneric'), 'error');
+    }
+}
+
 async function localPasswordLogin(name, password) {
     const cfg = window.APP_AUTH;
     const lock = localLock();
@@ -2828,6 +2879,7 @@ async function localPasswordLogin(name, password) {
         store.set(LOCK_KEY, JSON.stringify({ fails: 0, until: 0 }));
         store.set(LOGIN_KEY, match.hash);
         loadData();
+        await importBundle(name, password);
         setSession({ status: 'in', busy: false, error: '' });
         toast(t('welcomeUser', { name: t('roleCeo') }));
     } else {
@@ -3845,7 +3897,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadPrefs();
     // With sign-in set up, nothing is shown until an account is open
     if (window.APP_AUTH && Array.isArray(window.APP_AUTH.accounts) && window.APP_AUTH.accounts.length) {
-        session.status = hasValidLogin() ? 'in' : 'out';
+        session.status = hasValidLogin() && !bundlePending() ? 'in' : 'out';
         if (session.status === 'in') loadData();
     } else if (typeof cloudInit === 'function' && cloudInit(onAuthChange)) session.status = 'loading';
     else loadData();
