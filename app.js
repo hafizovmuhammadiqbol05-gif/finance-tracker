@@ -2856,8 +2856,16 @@ async function importBundle(name, password) {
     try {
         const data = await openBundle(name, password);
         if (!data) return;
-        snapshot('import');
-        mergeData(data.people, data.debtors, data.deleted, true);
+        snapshot('import');  // the device's previous web data stays in its automatic backups
+        if (data.mode === 'replace') {
+            // Clear this device's web data and load exactly the transferred data
+            applyData(data.people, data.debtors, data.deleted || {});
+            const st = data.settings || {};
+            if (st.lang && I18N[st.lang]) { state.lang = st.lang; store.set(KEYS.lang, st.lang); }
+            if (st.theme === 'light' || st.theme === 'dark') { state.theme = st.theme; store.set(KEYS.theme, st.theme); }
+        } else {
+            mergeData(data.people, data.debtors, data.deleted, true);
+        }
         store.set(BUNDLE_KEY, window.APP_DATA_BUNDLE.id);
         toast(t('bundleLoaded', { p: data.people.length, d: data.debtors.length }));
     } catch (e) {
