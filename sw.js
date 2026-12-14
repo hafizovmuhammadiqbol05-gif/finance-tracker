@@ -2,7 +2,7 @@
    App files are fetched fresh when online (so updates arrive) and come from
    the cache when offline. Your financial data is NOT stored here — it lives in
    the browser's local storage and is never touched by this file. */
-const CACHE = 'financetracker-v3';
+const CACHE = 'financetracker-v4';
 const FILES = [
     './',
     './index.html',

@@ -17,7 +17,8 @@ const KEYS = {
     backups: 'finance_app_backups',
     original: 'finance_app_backup_before_v2',
     migrated: 'finance_app_debts_migrated_v2',
-    deleted: 'finance_app_deleted'
+    deleted: 'finance_app_deleted',
+    installHidden: 'finance_app_install_hidden'
 };
 
 const MAX_BACKUPS = 20;
@@ -262,6 +263,25 @@ const I18N = {
         importInfo: "<b>Combine</b> adds everything from the file and keeps everything already here — for each record the newest version wins. <b>Replace</b> makes this device an exact copy of the file. Either way, a backup of the current data is taken first.",
         fileFrom: "File from {d}: {p} people, {t} transactions, {d2} debtors",
         mergeDone: "Combined: {p} people, {t} transactions, {d} debtors",
+        downloadApp: "Download app",
+        downloadAppShort: "App",
+        installBannerTitle: "Get FinanceTracker as an app",
+        installBannerText: "Install it on your phone or computer: its own icon, opens instantly, works without internet.",
+        installWhy1: "Works without internet",
+        installWhy2: "Opens from its own icon, like a normal app",
+        installWhy3: "Your data stays on your device",
+        howToInstall: "How to install",
+        iosStep1: "Tap the Share button (□↑) in Safari.",
+        iosStep2: "Scroll down and tap “Add to Home Screen”.",
+        iosStep3: "Tap “Add”. The app icon appears on your home screen.",
+        iosSafariNote: "On iPhone, open this page in Safari to install it.",
+        androidStep1: "Tap the menu ⋮ in the top-right corner of Chrome.",
+        androidStep2: "Tap “Install app” (or “Add to Home screen”).",
+        androidStep3: "Confirm with “Install”. The app appears with your other apps.",
+        desktopStep1: "Click the install icon (⊕) at the right end of the address bar.",
+        desktopStep2: "Click “Install”.",
+        gotIt: "Got it",
+        later: "Not now",
         storageError: 'Could not save! Browser storage is full or blocked. Please download a backup now.'
     },
 
@@ -464,6 +484,25 @@ const I18N = {
         importInfo: "<b>Объединить</b> — добавляет всё из файла и сохраняет всё, что уже есть здесь; для каждой записи остаётся самая новая версия. <b>Заменить</b> — делает это устройство точной копией файла. В обоих случаях сначала создаётся резервная копия текущих данных.",
         fileFrom: "Файл от {d}: людей — {p}, операций — {t}, должников — {d2}",
         mergeDone: "Объединено: людей — {p}, операций — {t}, должников — {d}",
+        downloadApp: "Скачать приложение",
+        downloadAppShort: "Приложение",
+        installBannerTitle: "Установите FinanceTracker как приложение",
+        installBannerText: "Установите на телефон или компьютер: своя иконка, мгновенный запуск, работа без интернета.",
+        installWhy1: "Работает без интернета",
+        installWhy2: "Открывается со своей иконки, как обычное приложение",
+        installWhy3: "Данные остаются на вашем устройстве",
+        howToInstall: "Как установить",
+        iosStep1: "Нажмите кнопку «Поделиться» (□↑) в Safari.",
+        iosStep2: "Прокрутите вниз и нажмите «На экран „Домой“».",
+        iosStep3: "Нажмите «Добавить». Иконка приложения появится на главном экране.",
+        iosSafariNote: "На iPhone откройте эту страницу в Safari, чтобы установить.",
+        androidStep1: "Нажмите меню ⋮ в правом верхнем углу Chrome.",
+        androidStep2: "Нажмите «Установить приложение» (или «Добавить на главный экран»).",
+        androidStep3: "Подтвердите «Установить». Приложение появится среди других приложений.",
+        desktopStep1: "Нажмите значок установки (⊕) справа в адресной строке.",
+        desktopStep2: "Нажмите «Установить».",
+        gotIt: "Понятно",
+        later: "Не сейчас",
         storageError: 'Не удалось сохранить! Хранилище браузера заполнено или заблокировано. Скачайте резервную копию.'
     },
 
@@ -666,6 +705,25 @@ const I18N = {
         importInfo: "<b>Якҷоя кардан</b> — ҳама чизро аз файл илова мекунад ва ҳар чизе, ки дар ин ҷо ҳаст, нигоҳ медорад; аз ҳар сабт версияи навтарин мемонад. <b>Иваз кардан</b> — ин дастгоҳро нусхаи айнии файл мегардонад. Дар ҳар ду ҳолат аввал аз маълумоти ҷорӣ нусхаи захиравӣ гирифта мешавад.",
         fileFrom: "Файл аз {d}: шахсон — {p}, амалиётҳо — {t}, қарздорон — {d2}",
         mergeDone: "Якҷоя шуд: шахсон — {p}, амалиётҳо — {t}, қарздорон — {d}",
+        downloadApp: "Боргирии барнома",
+        downloadAppShort: "Барнома",
+        installBannerTitle: "FinanceTracker-ро ҳамчун барнома насб кунед",
+        installBannerText: "Онро ба телефон ё компютер насб кунед: нишонаи худ, зуд кушода мешавад, бе интернет кор мекунад.",
+        installWhy1: "Бе интернет кор мекунад",
+        installWhy2: "Аз нишонаи худ мисли барномаи оддӣ кушода мешавад",
+        installWhy3: "Маълумоти шумо дар дастгоҳи шумо мемонад",
+        howToInstall: "Чӣ тавр насб кардан",
+        iosStep1: "Дар Safari тугмаи «Share / Поделиться» (□↑)-ро пахш кунед.",
+        iosStep2: "Ба поён ҳаракат карда, «Add to Home Screen / На экран „Домой“»-ро пахш кунед.",
+        iosStep3: "«Add / Добавить»-ро пахш кунед. Нишонаи барнома дар экрани асосӣ пайдо мешавад.",
+        iosSafariNote: "Дар iPhone барои насб ин саҳифаро дар Safari кушоед.",
+        androidStep1: "Менюи ⋮-ро дар кунҷи болои рости Chrome пахш кунед.",
+        androidStep2: "«Install app / Установить приложение» (ё «Добавить на главный экран»)-ро пахш кунед.",
+        androidStep3: "Бо «Install / Установить» тасдиқ кунед. Барнома дар қатори дигар барномаҳо пайдо мешавад.",
+        desktopStep1: "Нишонаи насб (⊕)-ро дар охири рости сатри суроға пахш кунед.",
+        desktopStep2: "«Install / Установить»-ро пахш кунед.",
+        gotIt: "Фаҳмо",
+        later: "Ҳоло не",
         storageError: 'Сабт нашуд! Хотираи браузер пур ё баста аст. Ҳозир нусхаи захиравиро боргирӣ кунед.'
     },
 
@@ -868,6 +926,25 @@ const I18N = {
         importInfo: "<b>Birleştir</b> dosyadaki her şeyi ekler ve burada zaten olan her şeyi korur; her kaydın en yeni sürümü kalır. <b>Değiştir</b> bu cihazı dosyanın birebir kopyası yapar. Her iki durumda da önce mevcut verilerin yedeği alınır.",
         fileFrom: "{d} tarihli dosya: {p} kişi, {t} işlem, {d2} borçlu",
         mergeDone: "Birleştirildi: {p} kişi, {t} işlem, {d} borçlu",
+        downloadApp: "Uygulamayı indir",
+        downloadAppShort: "Uygulama",
+        installBannerTitle: "FinanceTracker'ı uygulama olarak edinin",
+        installBannerText: "Telefonunuza veya bilgisayarınıza yükleyin: kendi simgesi, anında açılır, internetsiz çalışır.",
+        installWhy1: "İnternetsiz çalışır",
+        installWhy2: "Normal bir uygulama gibi kendi simgesinden açılır",
+        installWhy3: "Verileriniz cihazınızda kalır",
+        howToInstall: "Nasıl yüklenir",
+        iosStep1: "Safari'de Paylaş düğmesine (□↑) dokunun.",
+        iosStep2: "Aşağı kaydırın ve “Ana Ekrana Ekle”ye dokunun.",
+        iosStep3: "“Ekle”ye dokunun. Uygulama simgesi ana ekranınızda görünür.",
+        iosSafariNote: "iPhone'da yüklemek için bu sayfayı Safari'de açın.",
+        androidStep1: "Chrome'un sağ üst köşesindeki ⋮ menüsüne dokunun.",
+        androidStep2: "“Uygulamayı yükle”ye (veya “Ana ekrana ekle”ye) dokunun.",
+        androidStep3: "“Yükle” ile onaylayın. Uygulama diğer uygulamalarınızın arasında görünür.",
+        desktopStep1: "Adres çubuğunun sağ ucundaki yükleme simgesine (⊕) tıklayın.",
+        desktopStep2: "“Yükle”ye tıklayın.",
+        gotIt: "Anladım",
+        later: "Şimdi değil",
         storageError: 'Kaydedilemedi! Tarayıcı depolama alanı dolu veya engelli. Lütfen hemen bir yedek indirin.'
     }
 };
@@ -1537,6 +1614,7 @@ function topbarHTML() {
     const lang = LANGS.find(l => l.code === state.lang);
     return `<div class="topbar-brand"><div class="brand-mark">${icon('fa-wallet')}</div><span>${t('appName')}</span></div>
         <div class="topbar-right">
+            ${isInstalled() ? '' : `<button class="btn btn-primary btn-sm install-btn" data-action="openInstall">${icon('fa-download')}<span class="long">${t('downloadApp')}</span><span class="short">${t('downloadAppShort')}</span></button>`}
             <span class="save-chip" id="saveChip" title="${esc(t('autoSaved'))}"><span class="dot"></span><span class="label">${t('savedNow')}</span></span>
             <div class="lang-wrap">
                 <button class="lang-btn" data-action="toggleLangMenu" aria-haspopup="true">
@@ -1625,7 +1703,7 @@ function viewDashboard() {
             <div class="val c-expense">${money(s.remaining)}<small>${Math.round(s.pct)}%</small></div>
         </div>`).join('')}</div>` : `<div class="muted-note">${t('noDebtors')}</div>`;
 
-    return head + kpis + `
+    return installBannerHTML() + head + kpis + `
         <div class="grid-2">
             <div class="card"><div class="card-head"><h2>${icon('fa-chart-column')}${t('chartTitle')}</h2></div>
                 <div class="card-body">${barChart(monthlySeries(allTx))}</div></div>
@@ -2160,12 +2238,76 @@ async function installApp() {
     render();
 }
 
+function devicePlatform() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'desktop';
+}
+
+function installBannerHTML() {
+    if (isInstalled() || store.get(KEYS.installHidden) === '1') return '';
+    return `<div class="install-banner">
+        <img src="icons/icon-192.png" alt="" width="56" height="56">
+        <div class="grow"><strong>${t('installBannerTitle')}</strong><span>${t('installBannerText')}</span></div>
+        <div class="install-banner-actions">
+            <button class="btn btn-light" data-action="openInstall">${icon('fa-download')}${t('downloadApp')}</button>
+            <button class="icon-btn" data-action="dismissInstall" title="${esc(t('later'))}" aria-label="${esc(t('later'))}">${icon('fa-xmark')}</button>
+        </div>
+    </div>`;
+}
+
+function openInfoModal({ title, ic, body }) {
+    $('#modalRoot').innerHTML = `<div class="modal-backdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+            <div class="modal-head">
+                <div class="modal-icon tone-accent">${icon(ic)}</div>
+                <h3>${esc(title)}</h3>
+                <button type="button" class="icon-btn" data-close aria-label="${esc(t('gotIt'))}">${icon('fa-xmark')}</button>
+            </div>
+            ${body}
+            <div class="modal-foot"><button type="button" class="btn btn-primary" data-close>${t('gotIt')}</button></div>
+        </div>
+    </div>`;
+    modalState = { lastFocus: document.activeElement };
+    const backdrop = $('#modalRoot .modal-backdrop');
+    backdrop.addEventListener('mousedown', e => { if (e.target === backdrop) closeModal(); });
+    backdrop.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
+    $('.modal-foot .btn', backdrop).focus();
+}
+
+// Android / desktop Chrome: the real install window. iPhone: step-by-step guide.
+function openInstall() {
+    if (installPrompt) return installApp();
+    const platform = devicePlatform();
+    const ua = navigator.userAgent || '';
+    const steps = platform === 'ios' ? ['iosStep1', 'iosStep2', 'iosStep3']
+        : platform === 'android' ? ['androidStep1', 'androidStep2', 'androidStep3']
+        : ['desktopStep1', 'desktopStep2'];
+    const notSafari = platform === 'ios' && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+    openInfoModal({
+        title: t('downloadApp'), ic: 'fa-mobile-screen-button',
+        body: `<div class="install-hero">
+                <img src="icons/icon-192.png" alt="" width="60" height="60">
+                <div><strong>${t('appName')}</strong><span>${t('appTagline')}</span></div>
+            </div>
+            <ul class="perks">
+                <li>${icon('fa-wifi')}${t('installWhy1')}</li>
+                <li>${icon('fa-mobile-screen-button')}${t('installWhy2')}</li>
+                <li>${icon('fa-lock')}${t('installWhy3')}</li>
+            </ul>
+            <div class="setting-title" style="margin-top:18px">${icon(platform === 'ios' ? 'fa-brands fa-apple' : platform === 'android' ? 'fa-brands fa-android' : 'fa-desktop')}${t('howToInstall')}</div>
+            ${notSafari ? `<div class="modal-info" style="margin-top:12px">${icon('fa-circle-info')} ${t('iosSafariNote')}</div>` : ''}
+            <ol class="steps numbered">${steps.map((k, i) => `<li><span class="step-n">${i + 1}</span><span>${t(k)}</span></li>`).join('')}</ol>`
+    });
+}
+
 function phoneCardHTML() {
     let install;
     if (isInstalled()) {
         install = `<span class="badge tone-income">${icon('fa-circle-check')}${t('installedOk')}</span>`;
     } else {
-        install = `${installPrompt ? `<button class="btn btn-primary" data-action="installApp">${icon('fa-mobile-screen-button')}${t('installApp')}</button>` : ''}
+        install = `<button class="btn btn-primary" data-action="openInstall">${icon('fa-download')}${t('downloadApp')}</button>
             <ul class="steps">
                 <li>${icon('fa-brands fa-android')}<span>${t('installAndroid')}</span></li>
                 <li>${icon('fa-brands fa-apple')}<span>${t('installIos')}</span></li>
@@ -2187,12 +2329,12 @@ function phoneCardHTML() {
 window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     installPrompt = e;
-    if (state.route.view === 'settings') render();
+    if (!modalState) render();
 });
 
 window.addEventListener('appinstalled', () => {
     installPrompt = null;
-    if (state.route.view === 'settings') render();
+    if (!modalState) render();
 });
 
 /* =========================================================================
@@ -3048,6 +3190,11 @@ const actions = {
     downloadBackup: () => downloadBackup(),
     sendBackup: () => sendBackup(),
     installApp: () => installApp(),
+    openInstall: () => openInstall(),
+    dismissInstall: () => {
+        store.set(KEYS.installHidden, '1');
+        render();
+    },
     restoreFile: () => $('#restoreInput').click(),
 
     restoreBackup: ({ idx }) => {
