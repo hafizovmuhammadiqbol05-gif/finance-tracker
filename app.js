@@ -303,6 +303,12 @@ const I18N = {
         loggedOut: "You have been logged out.",
         privateNote: "Only you can see your data.",
         loginName: "Email or username",
+        sync_off: "Sync off",
+        sync_syncing: "Syncing…",
+        sync_synced: "Synced",
+        sync_offline: "Offline – will sync later",
+        sync_error: "Sync problem",
+        syncAuthProblem: "the GitHub access key is invalid or expired",
         bundleLoaded: "Your data is loaded: {p} people, {d} debtors.",
         authSubLocal: "Log in to see your data.",
         errLocked: "Too many wrong passwords. Logging in is blocked on this device until {time} (about {n} min).",
@@ -573,6 +579,12 @@ const I18N = {
         loggedOut: "Вы вышли из аккаунта.",
         privateNote: "Ваши данные видите только вы.",
         loginName: "Email или имя пользователя",
+        sync_off: "Синхронизация выкл.",
+        sync_syncing: "Синхронизация…",
+        sync_synced: "Синхронизировано",
+        sync_offline: "Нет сети – синхронизируется позже",
+        sync_error: "Ошибка синхронизации",
+        syncAuthProblem: "ключ доступа GitHub недействителен или истёк",
         bundleLoaded: "Ваши данные загружены: людей — {p}, должников — {d}.",
         authSubLocal: "Войдите, чтобы увидеть свои данные.",
         errLocked: "Слишком много неверных паролей. Вход на этом устройстве заблокирован до {time} (примерно {n} мин).",
@@ -843,6 +855,12 @@ const I18N = {
         loggedOut: "Шумо аз аккаунт баромадед.",
         privateNote: "Маълумоти шуморо танҳо шумо мебинед.",
         loginName: "Email ё номи корбар",
+        sync_off: "Ҳамоҳангсозӣ хомӯш",
+        sync_syncing: "Ҳамоҳангсозӣ…",
+        sync_synced: "Ҳамоҳанг шуд",
+        sync_offline: "Интернет нест – баъдтар ҳамоҳанг мешавад",
+        sync_error: "Хатои ҳамоҳангсозӣ",
+        syncAuthProblem: "калиди дастрасии GitHub нодуруст ё мӯҳлаташ гузаштааст",
         bundleLoaded: "Маълумоти шумо бор шуд: одамон — {p}, қарздорон — {d}.",
         authSubLocal: "Барои дидани маълумоти худ ворид шавед.",
         errLocked: "Пароли нодуруст аз ҳад зиёд ворид шуд. Воридшавӣ дар ин дастгоҳ то соати {time} (тақрибан {n} дақ.) баста шуд.",
@@ -1113,6 +1131,12 @@ const I18N = {
         loggedOut: "Çıkış yaptınız.",
         privateNote: "Verilerinizi yalnızca siz görebilirsiniz.",
         loginName: "E-posta veya kullanıcı adı",
+        sync_off: "Eşitleme kapalı",
+        sync_syncing: "Eşitleniyor…",
+        sync_synced: "Eşitlendi",
+        sync_offline: "Çevrimdışı – sonra eşitlenecek",
+        sync_error: "Eşitleme sorunu",
+        syncAuthProblem: "GitHub erişim anahtarı geçersiz veya süresi dolmuş",
         bundleLoaded: "Verileriniz yüklendi: {p} kişi, {d} borçlu.",
         authSubLocal: "Verilerinizi görmek için giriş yapın.",
         errLocked: "Çok fazla yanlış şifre. Bu cihazda giriş {time} saatine kadar (yaklaşık {n} dk) engellendi.",
@@ -1436,6 +1460,7 @@ function persist(silent) {
     if (!ok) toast(t('storageError'), 'error');
     else if (!silent) flashSaved();
     if (typeof Cloud !== 'undefined' && Cloud.enabled) schedulePush();
+    if (typeof syncSoon === 'function') syncSoon();
     return ok;
 }
 
@@ -1830,6 +1855,7 @@ function topbarHTML() {
         <div class="topbar-right">
             ${isInstalled() ? '' : `<button class="btn btn-primary btn-sm install-btn" data-action="openInstall">${icon('fa-download')}<span class="long">${t('downloadApp')}</span><span class="short">${t('downloadAppShort')}</span></button>`}
             <span class="save-chip" id="saveChip" title="${esc(t('autoSaved'))}"><span class="dot"></span><span class="label">${t('savedNow')}</span></span>
+            ${typeof syncChipHTML === 'function' ? syncChipHTML() : ''}
             ${accountHTML()}
             <div class="lang-wrap">
                 <button class="lang-btn" data-action="toggleLangMenu" aria-haspopup="true">
@@ -2888,7 +2914,9 @@ async function localPasswordLogin(name, password) {
         store.set(LOGIN_KEY, match.hash);
         loadData();
         await importBundle(name, password);
+        if (typeof syncUnlock === 'function') await syncUnlock(name, password);
         setSession({ status: 'in', busy: false, error: '' });
+        if (typeof syncStart === 'function') syncStart();
         toast(t('welcomeUser', { name: t('roleCeo') }));
     } else {
         const fails = (lock.until ? 0 : lock.fails || 0) + 1;
@@ -3572,6 +3600,7 @@ async function exportExcel() {
    ========================================================================= */
 const actions = {
     nav: ({ to }) => go(to),
+    syncNow: () => { if (typeof syncNow === 'function') syncNow(); },
 
     focusLogin: () => {
         session.mode = 'login';
@@ -3609,6 +3638,7 @@ const actions = {
     },
     logout: async () => {
         if (window.APP_AUTH) {
+            if (typeof syncForget === 'function') syncForget();
             store.set(LOGIN_KEY, '');
             clearData();
             setSession({ status: 'out', error: '', busy: false });
@@ -3905,7 +3935,8 @@ document.addEventListener('DOMContentLoaded', () => {
     loadPrefs();
     // With sign-in set up, nothing is shown until an account is open
     if (window.APP_AUTH && Array.isArray(window.APP_AUTH.accounts) && window.APP_AUTH.accounts.length) {
-        session.status = hasValidLogin() && !bundlePending() ? 'in' : 'out';
+        const syncLogin = typeof syncNeedsLogin === 'function' && syncNeedsLogin();
+        session.status = hasValidLogin() && !bundlePending() && !syncLogin ? 'in' : 'out';
         if (session.status === 'in') loadData();
     } else if (typeof cloudInit === 'function' && cloudInit(onAuthChange)) session.status = 'loading';
     else loadData();

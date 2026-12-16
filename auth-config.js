@@ -5,12 +5,12 @@ window.APP_AUTH = {
   "blockMinutes": 20,
   "accounts": [
     {
-      "salt": "8b31dc99711aa4eb6374314c474ec3c8",
-      "hash": "3acada7e99f7124050a3e483588357b9f0922754232b4c03eef678bd7d81ddc7"
+      "salt": "b8ad553ff424603fdf278cf393aaafa5",
+      "hash": "b58fae3eb01829a263b432f6314e1afe19bff7f6b93cdfa9b854088719c50b45"
     },
     {
-      "salt": "06ebb5e77ead98b0a49c33948966d61a",
-      "hash": "6d4fb016f53d52c8aa76ab031dfa3d12fb3de1e13123011dd1176596aed2c18c"
+      "salt": "feea35cefb59148a9922138acb3e6a19",
+      "hash": "c2b5997eb148be561ee01c9dfef44c82c05c65d096d282c3c518d7d677eb7ae6"
     }
   ]
 };
