@@ -339,8 +339,12 @@ const I18N = {
         androidStep1: "Tap the menu ⋮ in the top-right corner of Chrome.",
         androidStep2: "Tap “Install app” (or “Add to Home screen”).",
         androidStep3: "Confirm with “Install”. The app appears with your other apps.",
-        desktopStep1: "Click the install icon (⊕) at the right end of the address bar.",
+        desktopStep1: "Click the install icon (⊕) at the right end of the address bar. In Edge you can also open the menu ⋯ → Apps → “Install this site as an app”.",
         desktopStep2: "Click “Install”.",
+        desktopStep3: "Nothing to install? It is probably installed already: open FinanceTracker from the Start menu or the desktop.",
+        installFileTitle: "This is the copy on your computer",
+        installFileText: "You opened FinanceTracker as a file on this computer. Browsers can install apps only from a website, so open the website and install it there. Log in with the same account: it shows the same data (it syncs).",
+        openWebsite: "Open the website",
         gotIt: "Got it",
         later: "Not now",
         storageError: 'Could not save! Browser storage is full or blocked. Please download a backup now.'
@@ -615,8 +619,12 @@ const I18N = {
         androidStep1: "Нажмите меню ⋮ в правом верхнем углу Chrome.",
         androidStep2: "Нажмите «Установить приложение» (или «Добавить на главный экран»).",
         androidStep3: "Подтвердите «Установить». Приложение появится среди других приложений.",
-        desktopStep1: "Нажмите значок установки (⊕) справа в адресной строке.",
+        desktopStep1: "Нажмите значок установки (⊕) справа в адресной строке. В Edge также можно открыть меню ⋯ → Приложения → «Установить этот сайт как приложение».",
         desktopStep2: "Нажмите «Установить».",
+        desktopStep3: "Нечего устанавливать? Скорее всего, приложение уже установлено: откройте FinanceTracker из меню «Пуск» или с рабочего стола.",
+        installFileTitle: "Это копия на вашем компьютере",
+        installFileText: "Вы открыли FinanceTracker как файл на этом компьютере. Браузеры устанавливают приложения только с сайта, поэтому откройте сайт и установите его там. Войдите в тот же аккаунт — там те же данные (они синхронизируются).",
+        openWebsite: "Открыть сайт",
         gotIt: "Понятно",
         later: "Не сейчас",
         storageError: 'Не удалось сохранить! Хранилище браузера заполнено или заблокировано. Скачайте резервную копию.'
@@ -891,8 +899,12 @@ const I18N = {
         androidStep1: "Менюи ⋮-ро дар кунҷи болои рости Chrome пахш кунед.",
         androidStep2: "«Install app / Установить приложение» (ё «Добавить на главный экран»)-ро пахш кунед.",
         androidStep3: "Бо «Install / Установить» тасдиқ кунед. Барнома дар қатори дигар барномаҳо пайдо мешавад.",
-        desktopStep1: "Нишонаи насб (⊕)-ро дар охири рости сатри суроға пахш кунед.",
+        desktopStep1: "Нишонаи насб (⊕)-ро дар охири рости сатри суроға пахш кунед. Дар Edge инчунин метавонед менюи ⋯ → Барномаҳо (Apps) → «Насб кардани ин сайт ҳамчун барнома»-ро кушоед.",
         desktopStep2: "«Install / Установить»-ро пахш кунед.",
+        desktopStep3: "Чизе барои насб нест? Эҳтимол барнома аллакай насб шудааст: FinanceTracker-ро аз менюи «Пуск» ё мизи корӣ кушоед.",
+        installFileTitle: "Ин нусха дар компютери шумост",
+        installFileText: "Шумо FinanceTracker-ро ҳамчун файл дар ин компютер кушодед. Браузерҳо барномаро танҳо аз сайт насб мекунанд, бинобар ин сайтро кушоед ва аз он ҷо насб кунед. Бо ҳамон аккаунт ворид шавед: дар он ҷо ҳамон маълумот ҳаст (ҳамоҳанг мешавад).",
+        openWebsite: "Кушодани сайт",
         gotIt: "Фаҳмо",
         later: "Ҳоло не",
         storageError: 'Сабт нашуд! Хотираи браузер пур ё баста аст. Ҳозир нусхаи захиравиро боргирӣ кунед.'
@@ -1167,8 +1179,12 @@ const I18N = {
         androidStep1: "Chrome'un sağ üst köşesindeki ⋮ menüsüne dokunun.",
         androidStep2: "“Uygulamayı yükle”ye (veya “Ana ekrana ekle”ye) dokunun.",
         androidStep3: "“Yükle” ile onaylayın. Uygulama diğer uygulamalarınızın arasında görünür.",
-        desktopStep1: "Adres çubuğunun sağ ucundaki yükleme simgesine (⊕) tıklayın.",
+        desktopStep1: "Adres çubuğunun sağ ucundaki yükleme simgesine (⊕) tıklayın. Edge'de ⋯ menüsü → Uygulamalar → “Bu siteyi uygulama olarak yükle” yolunu da kullanabilirsiniz.",
         desktopStep2: "“Yükle”ye tıklayın.",
+        desktopStep3: "Yüklenecek bir şey yok mu? Büyük olasılıkla zaten yüklü: FinanceTracker'ı Başlat menüsünden veya masaüstünden açın.",
+        installFileTitle: "Bu, bilgisayarınızdaki kopya",
+        installFileText: "FinanceTracker'ı bu bilgisayarda dosya olarak açtınız. Tarayıcılar uygulamaları yalnızca bir web sitesinden yükleyebilir; web sitesini açıp oradan yükleyin. Aynı hesapla giriş yapın: aynı veriler oradadır (eşitlenir).",
+        openWebsite: "Web sitesini aç",
         gotIt: "Anladım",
         later: "Şimdi değil",
         storageError: 'Kaydedilemedi! Tarayıcı depolama alanı dolu veya engelli. Lütfen hemen bir yedek indirin.'
@@ -2528,13 +2544,25 @@ function openInfoModal({ title, ic, body }) {
 }
 
 // Android / desktop Chrome: the real install window. iPhone: step-by-step guide.
+const WEBSITE_URL = 'https://hafizovmuhammadiqbol05-gif.github.io/finance-tracker/';
+
 function openInstall() {
     if (installPrompt) return installApp();
+    // The copy opened from a file on the computer cannot be installed: browsers install only from a website
+    if (location.protocol === 'file:') {
+        openInfoModal({
+            title: t('installFileTitle'), ic: 'fa-desktop',
+            body: `<p class="setting-desc" style="margin-top:4px">${t('installFileText')}</p>
+                <a class="btn btn-primary btn-block" style="margin-top:16px" href="${WEBSITE_URL}" target="_blank" rel="noopener">${icon('fa-arrow-up-right-from-square')}${t('openWebsite')}</a>
+                <div class="muted-note" style="margin-top:10px;word-break:break-all">${WEBSITE_URL}</div>`
+        });
+        return;
+    }
     const platform = devicePlatform();
     const ua = navigator.userAgent || '';
     const steps = platform === 'ios' ? ['iosStep1', 'iosStep2', 'iosStep3']
         : platform === 'android' ? ['androidStep1', 'androidStep2', 'androidStep3']
-        : ['desktopStep1', 'desktopStep2'];
+        : ['desktopStep1', 'desktopStep2', 'desktopStep3'];
     const notSafari = platform === 'ios' && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
     openInfoModal({
         title: t('downloadApp'), ic: 'fa-mobile-screen-button',
