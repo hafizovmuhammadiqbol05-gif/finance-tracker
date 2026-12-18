@@ -2,7 +2,7 @@
    App files are fetched fresh when online (so updates arrive) and come from
    the cache when offline. Your financial data is NOT stored here — it lives in
    the browser's local storage . */
-const CACHE = 'financetracker-v9';
+const CACHE = 'financetracker-v10';
 const FILES = [
     './',
     './index.html',
@@ -33,7 +33,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+    event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -55,7 +55,8 @@ self.addEventListener('fetch', event => {
     }
     // App files: network first so updates arrive, cache when offline
     event.respondWith(
-        fetch(req)
+        // 'no-cache': always ask the server for a newer version when online
+        fetch(req, { cache: 'no-cache' })
             .then(res => {
                 if (res.ok) {
                     const copy = res.clone();

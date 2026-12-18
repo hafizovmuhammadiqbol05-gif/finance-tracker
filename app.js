@@ -1527,12 +1527,21 @@ function recordCounts(people, debtors) {
 // The record edited most recently wins; on a tie the one already on this device stays
 const isNewer = (candidate, current) => (candidate.updatedAt || '') > (current.updatedAt || '');
 
+// Copy a merged result into the record that is already on this device, so
+// anything holding that record (for example a form that is open) keeps
+// pointing at the live record and its Save is never lost.
+function adopt(cur, next) {
+    if (cur === next) return cur;
+    Object.keys(cur).forEach(k => { if (!(k in next)) delete cur[k]; });
+    return Object.assign(cur, next);
+}
+
 function mergeById(local, incoming, mergeOne) {
     const map = new Map(local.map(x => [x.id, x]));
     incoming.forEach(x => {
         const cur = map.get(x.id);
         if (!cur) map.set(x.id, x);
-        else map.set(x.id, mergeOne ? mergeOne(cur, x) : (isNewer(x, cur) ? x : cur));
+        else map.set(x.id, adopt(cur, mergeOne ? mergeOne(cur, x) : (isNewer(x, cur) ? x : cur)));
     });
     return [...map.values()];
 }
@@ -1544,7 +1553,8 @@ function mergePerson(a, b) {
     const tagged = p => [...p.incomes.map(x => ({ x, list: 'incomes' })), ...p.expenses.map(x => ({ x, list: 'expenses' }))];
     [...tagged(a), ...tagged(b)].forEach(e => {
         const cur = items.get(e.x.id);
-        if (!cur || isNewer(e.x, cur.x)) items.set(e.x.id, e);
+        if (!cur) items.set(e.x.id, e);
+        else if (isNewer(e.x, cur.x)) items.set(e.x.id, { x: adopt(cur.x, e.x), list: e.list });
     });
     const merged = [...items.values()];
     base.incomes = merged.filter(e => e.list === 'incomes').map(e => e.x);
@@ -3151,6 +3161,7 @@ function txForm(p, type, item) {
             { name: 'note', label: t('note'), type: 'textarea', value: isEdit ? (item.note || '') : '', placeholder: t('notePh'), optional: true }
         ],
         onSubmit: v => {
+            if (p) p = findPerson(p.id) || p;  // the record as it is now, even if a sync ran meanwhile
             const data = { name: v.name, price: num(v.price), date: v.date || '', note: v.note || '' };
             if (isEdit) {
                 const fromList = type === 'income' ? p.incomes : p.expenses;
@@ -3187,6 +3198,7 @@ function personForm(p) {
         ic: p ? 'fa-pen' : 'fa-user-plus',
         fields: [{ name: 'name', label: t('personName'), value: p ? p.name : '', placeholder: t('personNamePh'), required: true }],
         onSubmit: v => {
+            if (p) p = findPerson(p.id) || p;  // the record as it is now, even if a sync ran meanwhile
             if (p) {
                 p.name = v.name;
                 p.updatedAt = now();
@@ -3226,6 +3238,7 @@ function debtorForm(d) {
         ic: d ? 'fa-pen' : 'fa-hand-holding-dollar',
         fields,
         onSubmit: v => {
+            if (d) d = findDebtor(d.id) || d;  // the record as it is now, even if a sync ran meanwhile
             if (d) {
                 Object.assign(d, { name: v.name, phone: v.phone || '', note: v.note || '', planned: num(v.planned), updatedAt: now() });
                 persist();
@@ -3258,6 +3271,7 @@ function loanForm(d, loan) {
             { name: 'note', label: t('note'), type: 'textarea', value: loan ? loan.note : '', placeholder: t('notePh'), optional: true }
         ],
         onSubmit: v => {
+            if (d) d = findDebtor(d.id) || d;  // the record as it is now, even if a sync ran meanwhile
             const amount = num(v.amount);
             const newLent = s.lent - (loan ? loan.amount : 0) + amount;
             if (newLent + 0.005 < s.repaid) return t('loanBelowRepaid', { amount: money(s.repaid) });
@@ -3286,6 +3300,7 @@ function paymentForm(d, payment) {
             { name: 'note', label: t('note'), type: 'textarea', value: payment ? payment.note : '', placeholder: t('notePh'), optional: true }
         ],
         onSubmit: v => {
+            if (d) d = findDebtor(d.id) || d;  // the record as it is now, even if a sync ran meanwhile
             const amount = num(v.amount);
             if (amount > limit + 0.005) return t('exceedsRemaining', { amount: money(limit) });
             if (payment) Object.assign(payment, { amount, date: v.date || '', note: v.note || '', updatedAt: now() });
